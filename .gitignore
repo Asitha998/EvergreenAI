@@ -1,0 +1,72 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+.vscode/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+app-example
+
+# generated native folders
+/ios
+/android
+
+# --- Backend ignores ---
+# Python virtual environments
+Evergreen_Backend/venv/
+Evergreen_Backend/env/
+Evergreen_Backend/.venv/
+
+# Python cache files
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+# Local sqlite databases
+Evergreen_Backend/*.db
+Evergreen_Backend/*.sqlite3
+
+# Local secrets env file
+Evergreen_Backend/.env
+
+# ML Model artifacts
+Evergreen_Backend/*.pkl
+
+# Camera upload directories
+Evergreen_Backend/uploads/
+
+# Test log files
+Evergreen_Backend/uvicorn_test_log.txt
