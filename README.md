@@ -8,33 +8,46 @@ EverGreenAI is a fully integrated, production-ready IoT, Machine Learning, and C
 
 The platform consists of four major layers:
 
-```
-                  +-----------------------------------+
-                  |      EverGreenAI Mobile Client    |
-                  |     (React Native / Expo App)     |
-                  +-----------------+-----------------+
-                                    |
-                         REST APIs  |  Live WebSockets
-                        & JWT Auth  |  (/ws/live)
-                                    v
-                  +-----------------+-----------------+
-                  |         FastAPI Backend           | <----> [ Scikit-Learn ML Models ]
-                  |       (Python API Server)         | <----> [ OpenCV Vision Analyzer ]
-                  +-----------------+-----------------+
-                                    |
-                       SQLite DB    |  MQTT Broker
-                    (evergreen.db)  |  (broker.hivemq.com)
-                                    v
-        +---------------------------+---------------------------+
-        |                                                       |
-        v                                                       v
-+-------+-------------------+                           +-------+-------------------+
-|    Main Telemetry Node    |                           |     Plant Vision Node     |
-|      (ESP32 DevKit)       |                           |      (ESP32-CAM)          |
-+---------------+-----------+                           +---------------+-----------+
-                |                                                       |
-   Reads: DHT22, DS18B20, pH, EC, MQ135, BH1750, Float Switch           | OV2640 Lens Capture
-   Controls: Water Pump, Grow Lights (Active LOW Relays)                | HTTP Multipart POST
+```mermaid
+flowchart TD
+    Client["EverGreenAI Mobile Client (React Native / Expo App)"]
+    Backend["FastAPI Backend (Python API Server)"]
+    ML["Scikit-Learn ML Models"]
+    CV["OpenCV Vision Analyzer"]
+    DB["SQLite DB (evergreen.db)"]
+    MQTT["MQTT Broker (broker.hivemq.com)"]
+    Telemetry["Main Telemetry Node (ESP32 DevKit)"]
+    Vision["Plant Vision Node (ESP32-CAM)"]
+
+    Client -->|"REST APIs & JWT Auth"| Backend
+    Client -->|"Live WebSockets (/ws/live)"| Backend
+
+    Backend --> ML
+    ML --> Backend
+    Backend --> CV
+    CV --> Backend
+    Backend --> DB
+
+    Backend --> MQTT
+    MQTT --> Backend
+    Telemetry --> MQTT
+    MQTT --> Telemetry
+    MQTT --> Vision
+
+    Vision -->|"HTTP Multipart POST (JPEGs)"| Backend
+
+    subgraph TelemetryIO ["Telemetry I/O"]
+        Sensors["Sensors: DHT22, DS18B20, pH, EC, MQ135, BH1750, Float Switch"]
+        Actuators["Actuators: Water Pump, Grow Lights"]
+    end
+
+    subgraph VisionIO ["Vision I/O"]
+        Camera["OV2640 Lens Capture"]
+    end
+
+    Telemetry --- Sensors
+    Telemetry --- Actuators
+    Vision --- Camera
 ```
 
 1. **Mobile Frontend (React Native & Expo)**: Cross-platform application built with Expo SDK 54, styled in a premium soft light green & white modern theme. Connects via HTTP REST for authentication, configs, and controls, and keeps a WebSocket channel open for zero-latency sensor streams.
